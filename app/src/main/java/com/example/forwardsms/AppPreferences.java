@@ -8,6 +8,7 @@ public final class AppPreferences {
     private static final String PREFS_NAME = "forwardsms_prefs";
     private static final String KEY_FORWARDING_ENABLED = "forwarding_enabled";
     private static final String KEY_NOTIFICATIONS_ENABLED = "notifications_enabled";
+    private static final String KEY_SMS_PERMISSION_REQUESTED = "sms_permission_requested";
 
     private AppPreferences() {
     }
@@ -30,5 +31,13 @@ public final class AppPreferences {
 
     public static void setNotificationsEnabled(Context context, boolean enabled) {
         getPrefs(context).edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, enabled).apply();
+    }
+
+    public static boolean hasRequestedSmsPermissions(Context context) {
+        return getPrefs(context).getBoolean(KEY_SMS_PERMISSION_REQUESTED, false);
+    }
+
+    public static void setRequestedSmsPermissions(Context context, boolean requested) {
+        getPrefs(context).edit().putBoolean(KEY_SMS_PERMISSION_REQUESTED, requested).apply();
     }
 }

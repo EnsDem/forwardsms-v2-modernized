@@ -29,6 +29,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -87,6 +88,8 @@ public class MainActivity extends AppCompatActivity implements RuleAdapter.RuleA
                 SmsForwarderService.syncServiceState(this);
                 if (hasSmsPermissions()) {
                     Toast.makeText(this, R.string.permission_granted_toast, Toast.LENGTH_SHORT).show();
+                } else if (AppPreferences.hasRequestedSmsPermissions(this) && !shouldShowSmsRationale()) {
+                    showRestrictedPermissionDialog();
                 } else {
                     Toast.makeText(this, R.string.permission_denied_toast, Toast.LENGTH_SHORT).show();
                 }
@@ -182,7 +185,15 @@ public class MainActivity extends AppCompatActivity implements RuleAdapter.RuleA
             SmsForwarderService.syncServiceState(this);
         });
 
-        grantPermissionBtn.setOnClickListener(v -> requestNeededPermissions());
+        grantPermissionBtn.setOnClickListener(v -> {
+            if (!hasSmsPermissions()
+                    && AppPreferences.hasRequestedSmsPermissions(this)
+                    && !shouldShowSmsRationale()) {
+                showRestrictedPermissionDialog();
+            } else {
+                requestNeededPermissions();
+            }
+        });
         disableBatteryOptBtn.setOnClickListener(v -> requestIgnoreBatteryOptimizations());
         addRuleFab.setOnClickListener(v -> showRuleDialog(null));
 
@@ -424,21 +435,51 @@ public class MainActivity extends AppCompatActivity implements RuleAdapter.RuleA
 
     private void requestNeededPermissions() {
         List<String> needed = new ArrayList<>();
+        boolean requestingSms = false;
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS)
                 != PackageManager.PERMISSION_GRANTED) {
             needed.add(Manifest.permission.RECEIVE_SMS);
+            requestingSms = true;
         }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
                 != PackageManager.PERMISSION_GRANTED) {
             needed.add(Manifest.permission.SEND_SMS);
+            requestingSms = true;
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
             needed.add(Manifest.permission.POST_NOTIFICATIONS);
         }
+        if (requestingSms) {
+            AppPreferences.setRequestedSmsPermissions(this, true);
+        }
         if (!needed.isEmpty()) {
             permissionLauncher.launch(needed.toArray(new String[0]));
+        }
+    }
+
+    private boolean shouldShowSmsRationale() {
+        return ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.RECEIVE_SMS)
+                || ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.SEND_SMS);
+    }
+
+    private void showRestrictedPermissionDialog() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dialog_restricted_perm_title)
+                .setMessage(R.string.dialog_restricted_perm_message)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_open_settings, (d, which) -> openAppDetailsSettings())
+                .show();
+    }
+
+    private void openAppDetailsSettings() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.permission_denied_toast, Toast.LENGTH_SHORT).show();
         }
     }
 

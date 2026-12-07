@@ -102,4 +102,8 @@
     <string name="battery_banner_body">Uygulama kapalıyken de SMS yönlendirmenin kesintisiz çalışması için pil optimizasyonunu kapatın.</string>
     <string name="battery_banner_action">İzin Ver</string>
     <string name="battery_settings_unavailable">Pil optimizasyonu ayarları açılamadı</string>
+
+    <string name="dialog_restricted_perm_title">SMS İzni Engellendi</string>
+    <string name="dialog_restricted_perm_message">Android 13+ cihazlarda Play Store dışından yüklenen APK\'lar için SMS izni güvenlik nedeniyle otomatik engellenir.\n\nAçmak için:\n1. Aşağıdan "Ayarları Aç"a basın.\n2. Sağ üstteki ⋮ menüsünden "Kısıtlı ayarlara izin ver" seçeneğini onaylayın.\n3. İzinler → SMS → İzin Ver yolunu izleyin.</string>
+    <string name="action_open_settings">Ayarları Aç</string>
 </resources>
