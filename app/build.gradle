@@ -2,6 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
+base {
+    archivesName = "SMS-Yonlendir-v2.0"
+}
+
 android {
     namespace 'com.example.forwardsms'
     compileSdk 35
